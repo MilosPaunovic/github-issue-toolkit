@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Changed
+
+- GitHub's own label at the right of a comment header is also hidden on a comment by an app, which gets no button, so Contributor no longer shows beside a bot.
+
 ### Fixed
 
 - GitHub's own label stayed at the right of a comment header on pull request pages, which still use the older markup where the label is a plain `Label` in the header. It is now found there too, hidden, and its words are used by the contributor button.
