@@ -790,7 +790,7 @@
   // until it is pressed, so the label is hidden for as long as a button is there to carry it, and its words are the
   // button's first text instead of a general one.
   const LOAD_HEADER = "[data-testid=\"comment-header\"], [class*=\"ActivityHeaderContainer\"], [class*=\"IssueBodyHeaderContainer\"], [comment-header], .timeline-comment-header";
-  const LOAD_ASSOCIATION = "[data-testid=\"comment-author-association\"], [comment-author-association], .timeline-comment-label";
+  const LOAD_ASSOCIATION = "[data-testid=\"comment-author-association\"], [comment-author-association], .timeline-comment-label, .timeline-comment-header .Label";
   const LOAD_ASSOC_WORDS = /^(owner|member|collaborator|contributor|first[- ]time contributor|first[- ]timer)$/i;
   const LOAD_HIDE_WORDS = /^(member|owner)$/i;
 
