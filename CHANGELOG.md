@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+Nothing yet.
+
+## [2.14.3] - 2026-12-02
+
 ### Fixed
 
 - GitHub's own label at the right of a comment header stayed on your own comments, which get no button. It is hidden there too.
@@ -338,7 +342,8 @@ First release.
 
 - The token is stored with `chrome.storage.local` on the device and is sent only to `https://api.github.com/graphql`. No analytics or third-party services. See [PRIVACY.md](PRIVACY.md).
 
-[Unreleased]: https://github.com/MilosPaunovic/github-issue-toolkit/compare/v2.14.2...HEAD
+[Unreleased]: https://github.com/MilosPaunovic/github-issue-toolkit/compare/v2.14.3...HEAD
+[2.14.3]: https://github.com/MilosPaunovic/github-issue-toolkit/compare/v2.14.2...v2.14.3
 [2.14.2]: https://github.com/MilosPaunovic/github-issue-toolkit/compare/v2.14.1...v2.14.2
 [2.14.1]: https://github.com/MilosPaunovic/github-issue-toolkit/compare/v2.14.0...v2.14.1
 [2.14.0]: https://github.com/MilosPaunovic/github-issue-toolkit/compare/v2.13.0...v2.14.0
