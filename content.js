@@ -831,6 +831,21 @@
       const word = labels.length ? labels[0].textContent.trim() : "";
       if ((button.dataset.assoc || "") !== word) loadPaint(button);
     });
+    // An app gets no button, so nothing there would carry its label, and what GitHub says about a bot is no news.
+    document.querySelectorAll(LOAD_HEADER).forEach((header) => {
+      if (header.querySelector(".gsf-load") || !loadIsAppHeader(header)) return;
+      header.querySelectorAll(LOAD_ASSOCIATION).forEach((label) => {
+        if (!LOAD_ASSOC_WORDS.test(label.textContent.trim())) return;
+        label.style.setProperty("display", "none", "important");
+        label.dataset.gsfHidden = "1";
+      });
+    });
+  }
+
+  // A header written by an app: its name links to /apps/ and a Bot badge stands beside it.
+  function loadIsAppHeader(header) {
+    if (header.querySelector("a[href^=\"/apps/\"]")) return true;
+    return [...header.querySelectorAll("span, div")].some((el) => !el.children.length && el.textContent.trim() === "Bot");
   }
 
   const LOAD_CARD_ITEMS = 25;
