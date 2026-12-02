@@ -4,7 +4,9 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
-Nothing yet.
+### Fixed
+
+- GitHub's own label stayed at the right of a comment header on pull request pages, which still use the older markup where the label is a plain `Label` in the header. It is now found there too, hidden, and its words are used by the contributor button.
 
 ## [2.14.1] - 2026-11-28
 
