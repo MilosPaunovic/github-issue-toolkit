@@ -831,15 +831,22 @@
       const word = labels.length ? labels[0].textContent.trim() : "";
       if ((button.dataset.assoc || "") !== word) loadPaint(button);
     });
-    // An app gets no button, so nothing there would carry its label, and what GitHub says about a bot is no news.
+    // An app and the person at the keyboard get no button, so nothing there would carry the label, and what GitHub
+    // says about a bot or about oneself is no news.
     document.querySelectorAll(LOAD_HEADER).forEach((header) => {
-      if (header.querySelector(".gsf-load") || !loadIsAppHeader(header)) return;
+      if (header.querySelector(".gsf-load") || !(loadIsAppHeader(header) || loadIsOwnHeader(header))) return;
       header.querySelectorAll(LOAD_ASSOCIATION).forEach((label) => {
         if (!LOAD_ASSOC_WORDS.test(label.textContent.trim())) return;
         label.style.setProperty("display", "none", "important");
         label.dataset.gsfHidden = "1";
       });
     });
+  }
+
+  // A header written by the person at the keyboard.
+  function loadIsOwnHeader(header) {
+    if (!loadViewer) return false;
+    return [...header.querySelectorAll("a[href]")].some((link) => (loadLogin(link) || "").toLowerCase() === loadViewer);
   }
 
   // A header written by an app: its name links to /apps/ and a Bot badge stands beside it.

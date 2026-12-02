@@ -4,7 +4,9 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
-Nothing yet.
+### Fixed
+
+- GitHub's own label at the right of a comment header stayed on your own comments, which get no button. It is hidden there too.
 
 ## [2.14.2] - 2026-12-02
 
