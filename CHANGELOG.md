@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+Nothing yet.
+
+## [2.14.4] - 2026-12-03
+
 ### Fixed
 
 - GitHub's own **Author** label at the right of a comment header stayed on screen. It is hidden along with the relation label, on comments with a button and on those of apps and of you.
@@ -344,7 +348,8 @@ First release.
 
 - The token is stored with `chrome.storage.local` on the device and is sent only to `https://api.github.com/graphql`. No analytics or third-party services. See [PRIVACY.md](PRIVACY.md).
 
-[Unreleased]: https://github.com/MilosPaunovic/github-issue-toolkit/compare/v2.14.3...HEAD
+[Unreleased]: https://github.com/MilosPaunovic/github-issue-toolkit/compare/v2.14.4...HEAD
+[2.14.4]: https://github.com/MilosPaunovic/github-issue-toolkit/compare/v2.14.3...v2.14.4
 [2.14.3]: https://github.com/MilosPaunovic/github-issue-toolkit/compare/v2.14.2...v2.14.3
 [2.14.2]: https://github.com/MilosPaunovic/github-issue-toolkit/compare/v2.14.1...v2.14.2
 [2.14.1]: https://github.com/MilosPaunovic/github-issue-toolkit/compare/v2.14.0...v2.14.1
