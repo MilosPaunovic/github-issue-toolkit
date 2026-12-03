@@ -793,6 +793,8 @@
   const LOAD_ASSOCIATION = "[data-testid=\"comment-author-association\"], [comment-author-association], .timeline-comment-label, .timeline-comment-header .Label";
   const LOAD_ASSOC_WORDS = /^(owner|member|collaborator|contributor|first[- ]time contributor|first[- ]timer)$/i;
   const LOAD_HIDE_WORDS = /^(member|owner)$/i;
+  // GitHub's Author label says who opened the thread, which is no part of the button's words but is hidden with them.
+  const LOAD_HIDDEN_WORDS = /^(owner|member|collaborator|contributor|first[- ]time contributor|first[- ]timer|author)$/i;
 
   // GitHub's labels in the header this button is in. A header that names two people is not read, so a label
   // cannot be taken for the wrong one.
@@ -801,11 +803,11 @@
     if (!header) return [];
     const names = new Set([...header.querySelectorAll(".gsf-load")].map((b) => b.dataset.login.toLowerCase()));
     if (names.size !== 1) return [];
-    return [...header.querySelectorAll(LOAD_ASSOCIATION)].filter((label) => LOAD_ASSOC_WORDS.test(label.textContent.trim()));
+    return [...header.querySelectorAll(LOAD_ASSOCIATION)].filter((label) => LOAD_HIDDEN_WORDS.test(label.textContent.trim()));
   }
 
   function loadHeaderWord(button) {
-    const [label] = loadHeaderLabels(button);
+    const label = loadHeaderLabels(button).find((l) => LOAD_ASSOC_WORDS.test(l.textContent.trim()));
     return label ? label.textContent.trim() : "";
   }
 
@@ -828,7 +830,8 @@
         label.dataset.gsfHidden = "1";
       });
       // The header may have been drawn after the button was, so its words are taken when they appear.
-      const word = labels.length ? labels[0].textContent.trim() : "";
+      const first = labels.find((l) => LOAD_ASSOC_WORDS.test(l.textContent.trim()));
+      const word = first ? first.textContent.trim() : "";
       if ((button.dataset.assoc || "") !== word) loadPaint(button);
     });
     // An app and the person at the keyboard get no button, so nothing there would carry the label, and what GitHub
@@ -836,7 +839,7 @@
     document.querySelectorAll(LOAD_HEADER).forEach((header) => {
       if (header.querySelector(".gsf-load") || !(loadIsAppHeader(header) || loadIsOwnHeader(header))) return;
       header.querySelectorAll(LOAD_ASSOCIATION).forEach((label) => {
-        if (!LOAD_ASSOC_WORDS.test(label.textContent.trim())) return;
+        if (!LOAD_HIDDEN_WORDS.test(label.textContent.trim())) return;
         label.style.setProperty("display", "none", "important");
         label.dataset.gsfHidden = "1";
       });

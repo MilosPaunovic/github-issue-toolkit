@@ -4,7 +4,9 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
-Nothing yet.
+### Fixed
+
+- GitHub's own **Author** label at the right of a comment header stayed on screen. It is hidden along with the relation label, on comments with a button and on those of apps and of you.
 
 ## [2.14.3] - 2026-12-02
 
