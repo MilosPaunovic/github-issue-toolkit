@@ -349,7 +349,7 @@
     <div class="panel" id="panel-contributors" role="tabpanel" aria-labelledby="tab-contributors" hidden>
       <section class="card">
         <h2>Contributor button</h2>
-        <p class="desc">Adds a small button after a person's name on an issue or pull request. Press it to see who they are to this repository, new, returning or a regular, and what they already hold: pull requests open, merged or closed without merging, and issues assigned to them. Handy before you reply to a stranger or hand someone one more thing. Nothing is looked up until you press the button, each person is looked up once, and the answer stays until you close the tab.</p>
+        <p class="desc">Adds a small button after a person's name on an issue or pull request. Press it to see who they are to this repository, new, returning or a regular, and what they already hold: pull requests open, merged or closed without merging, and issues assigned to them. Handy before you reply to a stranger or hand someone one more thing. Apart from the two choices below, nothing is looked up until you press the button, each person is looked up once, and the answer stays until you close the tab.</p>
         <p class="hint sample">It looks like this next to a name: <i class="mk-pill"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true" fill="currentColor"><path d="M1.5 8.5h3v6h-3Zm5-7h3v13h-3Zm5 4h3v9h-3Z"/></svg> Contributor</i> and, once pressed, <i class="mk-pill mk-g">First PR here</i></p>
         <label class="check"><input id="load-enabled" type="checkbox"> Show the button after usernames</label>
         <fieldset class="choice">
@@ -359,8 +359,10 @@
           <label class="check"><input id="members-plain" name="members-mode" type="radio"> Give them a button like anyone else</label>
           <p class="hint">Which names on the page belong to the organization is asked once, in a shared request, and a button or a Member mark is shown for a name only after that answer. A member's Member mark is not a button, so nothing else about them is read.</p>
         </fieldset>
+        <label class="check"><input id="load-new" type="checkbox"> Look up anyone new to the repository, without pressing</label>
+        <p class="hint">On by default. When GitHub shows no history for a person here, no label beside their name or only <b>First-time contributor</b>, they are looked up on their own, two at a time, so their status is there on sight. Each such person costs one request.</p>
         <label class="check"><input id="load-auto" type="checkbox"> Look up the author on their own, without pressing</label>
-        <p class="hint">Costs one request when an issue opens, and shows the author's status on sight. Everyone else is still looked up when you press their button. The sidebar, the timeline events and the text of a comment get no buttons, so an @mention stays plain; only the names in the headers of the conversation do.</p>
+        <p class="hint">Costs one request when an issue opens, and shows the author's status on sight, whatever their history. Everyone not covered by these two is looked up when you press their button. The sidebar, the timeline events and the text of a comment get no buttons, so an @mention stays plain; only the names in the headers of the conversation do.</p>
       </section>
       <section class="card">
         <h2>Statuses and limits</h2>

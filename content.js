@@ -10,7 +10,7 @@
   const pending = new Set();
   let scheduled = null;
   let noticeShown = false;
-  let settings = { ageEnabled: false, ageUnit: "months", ageWarnDays: 90, pinsEnabled: true, skipShownFields: true, prAssociation: true, prFork: false, prSize: false, prMergeState: false, kanbanEnabled: true, kanbanDrag: true, sidebarToggle: true, hideProjectsSection: false, loadEnabled: false, loadAuto: false, loadMembers: true, loadSkipMembers: false, profileEnabled: false, profileOrgs: "", profileFolded: true, assignEnabled: false, assignFolded: true, assignPrivate: false, relatedEnabled: true, relatedFolded: true, assignWords: "", loadLimit: 1, loadRegular: 5, progressEnabled: false, progressScopeField: "", progressDoneField: "", progressDoneValue: "" };
+  let settings = { ageEnabled: false, ageUnit: "months", ageWarnDays: 90, pinsEnabled: true, skipShownFields: true, prAssociation: true, prFork: false, prSize: false, prMergeState: false, kanbanEnabled: true, kanbanDrag: true, sidebarToggle: true, hideProjectsSection: false, loadEnabled: false, loadAuto: false, loadNew: true, loadMembers: true, loadSkipMembers: false, profileEnabled: false, profileOrgs: "", profileFolded: true, assignEnabled: false, assignFolded: true, assignPrivate: false, relatedEnabled: true, relatedFolded: true, assignWords: "", loadLimit: 1, loadRegular: 5, progressEnabled: false, progressScopeField: "", progressDoneField: "", progressDoneValue: "" };
   const prCache = new Map(); // "owner/repo!n" -> { at, info }
   const prPending = new Set();
   let pins = [];
@@ -793,16 +793,26 @@
   const LOAD_ASSOCIATION = "[data-testid=\"comment-author-association\"], [comment-author-association], .timeline-comment-label, .timeline-comment-header .Label";
   const LOAD_ASSOC_WORDS = /^(owner|member|collaborator|contributor|first[- ]time contributor|first[- ]timer)$/i;
   const LOAD_HIDE_WORDS = /^(member|owner)$/i;
+  // The words that still mean nothing of theirs is in the repository yet.
+  const LOAD_FIRST_WORDS = /^(first[- ]time contributor|first[- ]timer)$/i;
+  // How many reads nobody pressed for are out at once, so a long thread of strangers is not asked all together.
+  const LOAD_UNASKED_PARALLEL = 2;
   // GitHub's Author label says who opened the thread, which is no part of the button's words but is hidden with them.
   const LOAD_HIDDEN_WORDS = /^(owner|member|collaborator|contributor|first[- ]time contributor|first[- ]timer|author)$/i;
 
-  // GitHub's labels in the header this button is in. A header that names two people is not read, so a label
-  // cannot be taken for the wrong one.
-  function loadHeaderLabels(button) {
+  // The header this button is in. A header that names two people is not read, so a label cannot be taken for
+  // the wrong one.
+  function loadHeader(button) {
     const header = button.closest(LOAD_HEADER);
-    if (!header) return [];
+    if (!header) return null;
     const names = new Set([...header.querySelectorAll(".gsf-load")].map((b) => b.dataset.login.toLowerCase()));
-    if (names.size !== 1) return [];
+    return names.size === 1 ? header : null;
+  }
+
+  // GitHub's labels in that header.
+  function loadHeaderLabels(button) {
+    const header = loadHeader(button);
+    if (!header) return [];
     return [...header.querySelectorAll(LOAD_ASSOCIATION)].filter((label) => LOAD_HIDDEN_WORDS.test(label.textContent.trim()));
   }
 
@@ -896,6 +906,7 @@
     settings.loadSkipMembers = mode === "skip";
   }
   let loadMembersBusy = false;
+  let loadUnaskedFailed = false;
 
   // Only issue and pull request conversations. The question "who is this person to us" only comes up
   // where someone is asking for work or offering it.
@@ -1112,6 +1123,8 @@
       }
       // The worker may answer from what another tab read a little while ago, and says when it was read.
       loadCache.set(key, { at: (data && data.at) || Date.now(), data, error });
+      // A bad token or a rate limit would fail for every name, so one failure ends the unasked reads until a read works.
+      loadUnaskedFailed = !data;
       // A forced read replaces the entry, so only the request that still owns it clears it.
       if (loadPending.get(key) === request) loadPending.delete(key);
       loadRepaint(key);
@@ -1153,8 +1166,24 @@
     return button;
   }
 
-  // Buttons for the author and the comment authors, and with the automatic read on, the reading of the
-  // author. Nothing else is asked of GitHub until a button is pressed.
+  // GitHub labels a comment's author when they have a history in the repository. No label, or only the one for
+  // a first pull request, says there is none, and the button cannot tell who they are without asking.
+  function loadReadNewcomers(ref) {
+    if (!settings.loadNew || loadUnaskedFailed) return;
+    for (const button of document.querySelectorAll(".gsf-load")) {
+      if (loadPending.size >= LOAD_UNASKED_PARALLEL) return;
+      const { login, gsfKey: key } = button.dataset;
+      if (key !== loadKey(ref, login) || loadCache.has(key) || loadPending.has(key) || !loadHeader(button)) continue;
+      const word = loadHeaderWord(button);
+      if (word && !LOAD_FIRST_WORDS.test(word)) continue;
+      const belongs = loadMembership.get(`${ref.org}/${login.toLowerCase()}`);
+      if (settings.loadMembers && (belongs === undefined || belongs === true)) continue;
+      loadFetch(ref, login, false).then(schedule);
+    }
+  }
+
+  // Buttons for the author and the comment authors, then the reads that wait for no press: the author with the
+  // automatic read on, and anyone new to the repository. Nothing else is asked of GitHub until a button is pressed.
   async function scanLoad() {
     if (!settings.loadEnabled) return;
     const ref = loadRef();
@@ -1173,6 +1202,7 @@
       // A person who could not be read is left alone here, so a bad token is not asked again on every scan.
       if (!loadCache.has(key) && !loadPending.has(key)) loadFetch(ref, login, false);
     }
+    loadReadNewcomers(ref);
     if (settings.loadMembers) loadMarkMembers(ref);
     loadHideAssociation();
   }
@@ -1477,6 +1507,7 @@
       loadPending.clear();
       loadViewer = null;
       loadMembership.clear();
+      loadUnaskedFailed = false;
     }
     loadCardClose();
     document.querySelectorAll(".gsf-load").forEach((el) => el.remove());
@@ -3807,10 +3838,11 @@
       clearProgress();
       schedule();
     }
-    if (changes.loadEnabled || changes.loadAuto || changes.loadMembersMode || changes.loadLimit || changes.loadRegular) {
+    if (changes.loadEnabled || changes.loadAuto || changes.loadNew || changes.loadMembersMode || changes.loadLimit || changes.loadRegular) {
       if (changes.loadMembersMode) loadModeApply(changes.loadMembersMode.newValue);
       if (changes.loadEnabled) settings.loadEnabled = changes.loadEnabled.newValue === true;
       if (changes.loadAuto) settings.loadAuto = changes.loadAuto.newValue === true;
+      if (changes.loadNew) settings.loadNew = changes.loadNew.newValue !== false;
       if (changes.loadLimit) settings.loadLimit = Math.max(0, Number(changes.loadLimit.newValue) || 0);
       if (changes.loadRegular) settings.loadRegular = Math.max(1, Number(changes.loadRegular.newValue) || 5);
       // Switching it off takes the buttons away but keeps what was read, so switching it on again costs nothing.
@@ -3880,7 +3912,7 @@
     }
   });
 
-  api.storage.local.get(["ageEnabled", "ageUnit", "ageWarnDays", "pinsEnabled", "skipShownFields", "prAssociation", "prFork", "prSize", "prMergeState", "pins", "kanbanEnabled", "kanbanDrag", "kanban", "sidebarToggle", "sidebarCollapsed", "hideProjectsSection", "loadEnabled", "loadAuto", "loadMembersMode", "profileEnabled", "profileOrgs", "assignEnabled", "assignWords", "loadLimit", "loadRegular", "progressEnabled", "progressScopeField", "progressDoneField", "progressDoneValue", "profileFolded", "assignFolded", "assignPrivate", "relatedEnabled", "relatedFolded"]).then((stored) => {
+  api.storage.local.get(["ageEnabled", "ageUnit", "ageWarnDays", "pinsEnabled", "skipShownFields", "prAssociation", "prFork", "prSize", "prMergeState", "pins", "kanbanEnabled", "kanbanDrag", "kanban", "sidebarToggle", "sidebarCollapsed", "hideProjectsSection", "loadEnabled", "loadAuto", "loadNew", "loadMembersMode", "profileEnabled", "profileOrgs", "assignEnabled", "assignWords", "loadLimit", "loadRegular", "progressEnabled", "progressScopeField", "progressDoneField", "progressDoneValue", "profileFolded", "assignFolded", "assignPrivate", "relatedEnabled", "relatedFolded"]).then((stored) => {
     settings.ageWarnDays = Number.isFinite(Number(stored.ageWarnDays)) && stored.ageWarnDays !== undefined ? Number(stored.ageWarnDays) : 90;
     settings.skipShownFields = stored.skipShownFields !== false;
     settings.prAssociation = stored.prAssociation !== false;
@@ -3895,6 +3927,7 @@
     settings.sidebarToggle = stored.sidebarToggle !== false;
     settings.loadEnabled = stored.loadEnabled === true;
     settings.loadAuto = stored.loadAuto === true;
+    settings.loadNew = stored.loadNew !== false;
     settings.profileEnabled = stored.profileEnabled === true;
     settings.profileOrgs = String(stored.profileOrgs || "");
     settings.assignEnabled = stored.assignEnabled === true;
