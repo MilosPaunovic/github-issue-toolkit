@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+Nothing yet.
+
+## [2.15.0] - 2026-12-29
+
 ### Added
 
 - **Look up anyone new to the repository**, on by default with Contributor load: a person GitHub shows no history for, with no label or only **First-time contributor**, is looked up without a press, so **New contributor** is there on sight.
@@ -350,7 +354,8 @@ First release.
 
 - The token is stored with `chrome.storage.local` on the device and is sent only to `https://api.github.com/graphql`. No analytics or third-party services. See [PRIVACY.md](PRIVACY.md).
 
-[Unreleased]: https://github.com/MilosPaunovic/github-issue-toolkit/compare/v2.14.4...HEAD
+[Unreleased]: https://github.com/MilosPaunovic/github-issue-toolkit/compare/v2.15.0...HEAD
+[2.15.0]: https://github.com/MilosPaunovic/github-issue-toolkit/compare/v2.14.4...v2.15.0
 [2.14.4]: https://github.com/MilosPaunovic/github-issue-toolkit/compare/v2.14.3...v2.14.4
 [2.14.3]: https://github.com/MilosPaunovic/github-issue-toolkit/compare/v2.14.2...v2.14.3
 [2.14.2]: https://github.com/MilosPaunovic/github-issue-toolkit/compare/v2.14.1...v2.14.2
