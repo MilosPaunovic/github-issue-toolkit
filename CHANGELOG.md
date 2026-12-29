@@ -4,7 +4,9 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
-Nothing yet.
+### Added
+
+- **Look up anyone new to the repository**, on by default with Contributor load: a person GitHub shows no history for, with no label or only **First-time contributor**, is looked up without a press, so **New contributor** is there on sight.
 
 ## [2.14.4] - 2026-12-03
 
